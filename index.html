@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KQLCNT – Thị trường CNTT & Fortinet</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{
+  --bg:#f4f3ef;--surface:#fcfcfb;--line:#e4e2dc;--grid:#ecebe6;
+  --t1:#0b0b0b;--t2:#52514e;--t3:#86847e;
+  --fnt:#da291c;--comp:#2a78d6;--multi:#eda100;--other:#b9b7b0;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;
+  --chip:#efeee9;--accent:#da291c;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#121211;--surface:#1a1a19;--line:#2c2c2a;--grid:#262624;
+  --t1:#f0efec;--t2:#c3c2b7;--t3:#8f8d86;--fnt:#ef4b3f;--comp:#3987e5;--multi:#c98500;--other:#5c5b56;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--chip:#252523}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t1);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{padding:20px 28px 8px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--t2);font-size:13px;margin-top:4px}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 28px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.filters label{font-size:12px;color:var(--t2);display:flex;flex-direction:column;gap:3px}
+select,input[type=search]{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--t1);min-width:120px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--t2);padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--t1);color:var(--surface)}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.nav a{font-size:12px;color:var(--t2);text-decoration:none;padding:5px 10px;border-radius:999px;background:var(--chip)}
+.nav a:hover{color:var(--t1)}
+main{padding:16px 28px 40px;display:grid;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--t2)}
+.kpi .v{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:13px;font-weight:500;color:var(--t2);margin-left:3px}
+.kpi .n{font-size:12px;color:var(--t3);margin-top:2px}
+.kpi.hl{border-top:3px solid var(--fnt)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+section h2{font-size:15px;margin:0 0 2px;display:flex;gap:8px;align-items:baseline}
+section h2 .num{color:var(--t3);font-weight:500;font-size:12px}
+.desc{color:var(--t2);font-size:12.5px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.card{min-width:0}
+.card h3{font-size:13px;margin:0 0 8px;color:var(--t1)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--t2);margin:0 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hbar{display:grid;gap:5px}
+.hb{display:grid;grid-template-columns:minmax(110px,230px) 1fr 74px;gap:8px;align-items:center;font-size:12.5px;cursor:default}
+.hb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t1)}
+.hb .tr{height:14px;display:flex;gap:2px;border-radius:0 4px 4px 0}
+.hb .tr span{display:block;height:100%}
+.hb .tr span:last-child{border-radius:0 4px 4px 0}
+.hb .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--t2)}
+.hb:hover .nm{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--t2);font-size:11.5px;white-space:nowrap;position:sticky;top:0;background:var(--surface);cursor:pointer;user-select:none}
+th.r,td.r{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover td{background:color-mix(in srgb,var(--chip) 70%,transparent)}
+.tbl{max-height:520px;overflow:auto;border:1px solid var(--grid);border-radius:8px}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--t2);white-space:nowrap}
+.share{display:inline-flex;align-items:center;gap:6px}
+.share b{display:inline-block;height:6px;border-radius:3px;background:var(--fnt)}
+.heat td.c{text-align:right;font-variant-numeric:tabular-nums}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--t1);color:var(--surface);font-size:12px;padding:8px 10px;border-radius:8px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#tip .h{font-weight:600;margin-bottom:3px}
+#tip .k{display:flex;justify-content:space-between;gap:14px}
+svg text{fill:var(--t2);font-size:11px}
+.note{font-size:12px;color:var(--t2);line-height:1.6}
+.note li{margin-bottom:3px}
+.warn{font-size:12px;color:var(--t2);background:var(--chip);border-radius:8px;padding:8px 12px}
+.muted{color:var(--t3)}
+
+ 
+.lk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.lk-bar input[type=search]{flex:1 1 340px;font-size:15px;padding:10px 12px;min-width:0}
+.lk-sum{font-size:13px;color:var(--t2);margin:0 0 8px}
+.lk-sum b{color:var(--t1)}
+.lk-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.lk-chip{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--surface);color:var(--t1);border-radius:999px;padding:4px 10px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-chip span{color:var(--t3);margin-left:4px}
+.lk-more{font:inherit;font-size:13px;margin-top:8px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--t1);cursor:pointer}
+.fnt-tag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--fnt) 14%,transparent);color:var(--fnt);font-weight:600;white-space:nowrap}
+#tLk td a{color:var(--comp);text-decoration:none;white-space:nowrap}
+mark{background:color-mix(in srgb,var(--multi) 35%,transparent);color:inherit;border-radius:2px}
+
+ 
+.row{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+@media (max-width:640px){
+ header,.filters{padding-left:12px;padding-right:12px}
+ main{padding:12px 10px 32px;gap:12px}
+ .filters{position:static}
+ .filters label{flex:1 1 45%}
+ select,input[type=search]{min-width:0;width:100%}
+ .kpis{grid-template-columns:1fr 1fr;gap:8px}
+ .kpi{padding:10px 12px}.kpi .v{font-size:20px}
+ section{padding:12px 10px}
+ .hb{grid-template-columns:minmax(80px,38%) 1fr 52px;gap:6px;font-size:12px}
+ .card,.tbl{max-width:100%}
+ .tbl{max-height:420px}
+ body{overflow-x:hidden}
+ main{grid-template-columns:minmax(0,1fr)}
+ main>*,section,.row>*{min-width:0}
+ section{overflow:hidden}
+ .legend{gap:6px 10px}
+}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 28px 10px}
+.tabs button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--t2);padding:7px 16px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:var(--t1);color:var(--surface);border-color:var(--t1)}
+.due{display:inline-block;margin-top:3px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--t2);white-space:nowrap}
+.due.h{background:color-mix(in srgb,var(--fnt) 16%,transparent);color:var(--fnt);font-weight:600}
+@media (max-width:640px){.tabs{padding:4px 12px 10px}}
+@media print{.filters{position:static}.tbl{max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="h1">Thị trường CNTT &amp; cơ hội Fortinet — KQLCNT</h1>
+    <div class="sub" id="sub"></div>
+  </div>
+</header>
+<div class="tabs"><button data-t="kq" class="on">Kết quả lựa chọn nhà thầu (KQLCNT)</button><button data-t="tb">Sắp mở thầu (TBMT / KHLCNT)</button></div>
+<div id="vKQ">
+<div class="filters">
+  <label>Từ tháng<select id="fFrom"></select></label>
+  <label>Đến tháng<select id="fTo"></select></label>
+  <label>AM<select id="fAM"></select></label>
+  <label>Phạm vi<span class="seg" id="fScope"><button data-v="all" class="on">Tất cả gói CNTT</button><button data-v="fnt">Gói liên quan Fortinet</button></span></label>
+  <label>Hãng chưa xác định<span class="seg" id="fUnk"><button data-v="hide" class="on">Ẩn khỏi xếp hạng</button><button data-v="show">Hiện</button></span></label>
+  <nav class="nav">
+    <a href="#s0">Tra cứu gói</a><a href="#s1">Thị trường</a><a href="#s2">Fortinet</a><a href="#s3">Đối thủ</a><a href="#s4">AM</a><a href="#s5">Khách hàng</a><a href="#s6">Nhà thầu</a><a href="#s7">Gói thầu</a>
+  </nav>
+</div>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="warn" id="dq"></div>
+
+  <section id="s0">
+    <h2>Tra cứu gói thầu theo bên mời thầu / nhà thầu trúng</h2>
+    <p class="desc">Gõ tên (có dấu hay không dấu đều được) để xem tất cả các gói của đơn vị đó. Áp dụng bộ lọc tháng và AM ở trên.</p>
+    <div class="lk-bar">
+      <input type="search" id="lkQ" placeholder="VD: Điện lực Hà Nội, FPT, Viettel, IB2600…" autocomplete="off">
+      <select id="lkBy"><option value="all">Tìm trong: tất cả</option><option value="bmt">Bên mời thầu</option><option value="ctr">Nhà thầu trúng</option><option value="cust">Chủ đầu tư</option><option value="pkg">Mã / tên gói</option></select>
+      <span class="seg" id="lkScope"><button data-v="all" class="on">Mọi gói</button><button data-v="it">Gói CNTT</button><button data-v="fnt">Liên quan Fortinet</button></span>
+    </div>
+    <div class="lk-sum" id="lkSum"></div>
+    <div class="lk-chips" id="lkChips"></div>
+    <div class="tbl" id="lkWrap" style="display:none"><table id="tLk"></table></div>
+    <button class="lk-more" id="lkMore" style="display:none">Xem thêm</button>
+  </section>
+
+  <section id="s1">
+    <h2><span class="num">01</span>Tổng quan thị trường CNTT — các hãng</h2>
+    <p class="desc">Giá trị hạng mục CNTT theo hãng sản xuất (cột W đã chuẩn hóa). Màu theo nhóm hãng: Fortinet / đối thủ theo FNT Keywords / multi vendor / khác.</p>
+    <div class="legend"><span><i style="background:var(--fnt)"></i>Fortinet</span><span><i style="background:var(--comp)"></i>Đối thủ (FNT Keywords)</span><span><i style="background:var(--multi)"></i>Multi vendor</span><span><i style="background:var(--other)"></i>Khác / chưa xác minh</span></div>
+    <div class="row">
+      <div class="card"><h3>Top 20 hãng theo giá trị hạng mục CNTT</h3><div class="hbar" id="cBrands"></div></div>
+      <div class="card"><h3>Cơ cấu theo nhóm hãng</h3><div id="cGroupAll"></div>
+        <h3 style="margin-top:18px">Diễn biến theo tháng (tỷ VND)</h3>
+        <div class="legend"><span><i style="background:var(--s1)"></i>Hạng mục CNTT</span><span><i style="background:var(--s2)"></i>Hạng mục liên quan Fortinet</span></div>
+        <div id="cMonth"></div></div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2><span class="num">02</span>Riêng các hạng mục liên quan Fortinet</h2>
+    <p class="desc">Chỉ tính các dòng hàng hóa có sản phẩm Fortinet tương ứng (cột AG) hoặc hãng là Fortinet. “Tỷ trọng Fortinet” = giá trị hãng Fortinet / tổng giá trị hạng mục liên quan — không phải thị phần hay win rate.</p>
+    <div class="row">
+      <div class="card"><h3>Ai đang thắng trong hạng mục liên quan Fortinet?</h3><div id="cGroupFnt"></div>
+        <h3 style="margin-top:18px">Top 15 hãng trong hạng mục liên quan Fortinet</h3><div class="hbar" id="cBrandsFnt"></div></div>
+      <div class="card"><h3>Theo dòng sản phẩm Fortinet</h3><div class="tbl" style="max-height:600px"><table id="tProd"></table></div></div>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2><span class="num">03</span>Đối thủ của Fortinet</h2>
+    <p class="desc">Hãng thuộc danh sách đối thủ ở cột C sheet FNT Keywords, chỉ trong hạng mục liên quan Fortinet. Ma trận cho biết đối thủ mạnh ở dòng sản phẩm nào.</p>
+    <div class="row">
+      <div class="card"><h3>Xếp hạng đối thủ</h3><div class="hbar" id="cComp"></div></div>
+      <div class="card"><h3>Ma trận đối thủ × dòng sản phẩm (tỷ VND)</h3><div class="tbl"><table class="heat" id="tHeat"></table></div></div>
+    </div>
+  </section>
+
+  <section id="s4">
+    <h2><span class="num">04</span>Theo AM</h2>
+    <p class="desc">AM theo cột I; ô trống quy về WhiteSpace. Bấm tiêu đề cột để sắp xếp; bấm tên AM để lọc toàn dashboard.</p>
+    <div class="row">
+      <div class="card"><h3>Giá trị liên quan Fortinet và phần của Fortinet theo AM</h3>
+        <div class="legend"><span><i style="background:var(--fnt)"></i>Hãng Fortinet</span><span><i style="background:var(--comp)"></i>Đối thủ</span><span><i style="background:var(--other)"></i>Còn lại</span></div>
+        <div class="hbar" id="cAM"></div></div>
+      <div class="card"><div class="tbl"><table id="tAM"></table></div></div>
+    </div>
+  </section>
+
+  <section id="s5">
+    <h2><span class="num">05</span>Chủ đầu tư có giá trị lớn</h2>
+    <p class="desc">Top chủ đầu tư theo giá trị hạng mục (cột H, chưa gộp pháp nhân). Bấm tiêu đề cột để đổi tiêu chí sắp xếp.</p>
+    <div style="display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap"><input type="search" id="qCust" placeholder="Tìm chủ đầu tư…"></div>
+    <div class="tbl"><table id="tCust"></table></div>
+  </section>
+
+  <section id="s6">
+    <h2><span class="num">06</span>Nhà thầu trúng (SI / đối tác)</h2>
+    <p class="desc">Tổng giá trúng của các gói CNTT theo nhà thầu trúng — gợi ý đối tác cần làm việc. Giá trị là giá trúng cả gói (có thể gồm hạng mục ngoài CNTT).</p>
+    <div class="row">
+      <div class="card"><h3>Top 15 nhà thầu trong gói liên quan Fortinet</h3><div class="hbar" id="cCtr"></div></div>
+      <div class="card"><div class="tbl"><table id="tCtr"></table></div></div>
+    </div>
+  </section>
+
+  <section id="s7">
+    <h2><span class="num">07</span>Top gói thầu liên quan Fortinet</h2>
+    <p class="desc">200 gói có giá trị hạng mục liên quan Fortinet lớn nhất trong tháng/AM đang lọc (tỷ VND). <b>Giá trúng gói</b>: giá trúng cả gói. <b>Hạng mục liên quan FNT</b>: tổng thành tiền các dòng hàng Fortinet có sản phẩm cạnh tranh được. Trong đó <b>Hãng Fortinet</b>: dòng có hãng sản xuất là Fortinet; <b>Hãng đối thủ</b>: dòng có hãng thuộc danh sách đối thủ; phần còn lại là hãng khác/multi vendor/chưa xác định.</p>
+    <div style="display:flex;gap:10px;margin-bottom:8px"><input type="search" id="qPkg" placeholder="Tìm mã gói, tên gói, chủ đầu tư, nhà thầu…" style="min-width:320px"></div>
+    <div class="tbl"><table id="tPkg"></table></div>
+  </section>
+
+  <section>
+    <h2>Cách đọc &amp; phương pháp</h2>
+    <ul class="note">
+      <li>Nguồn: KQLCNT các năm (file nguồn trong tab Nguon, tự cập nhật hằng ngày lúc 6h); không suy rộng thành toàn bộ thị trường Việt Nam, không gồm KHLCNT/TBMT chưa có kết quả.</li>
+      <li>Giá trị hãng/AM/khách hàng dùng <b>thành tiền hạng mục</b> (cột AB, chỉ dòng có giá hợp lệ). Tổng giá trúng gói là chỉ số riêng, không cộng chung.</li>
+      <li>Gói liên quan Fortinet: AF = “Có sản phẩm liên quan Fortinet” hoặc có dòng AG nhận diện sản phẩm Fortinet. Hạng mục liên quan Fortinet: AG có tên sản phẩm Fortinet hoặc hãng = Fortinet.</li>
+      <li>Hãng Fortinet chỉ tính dòng xác định riêng hãng Fortinet; dòng multi vendor không chia giá trị.</li>
+      <li>Danh sách hãng hiển thị gồm top hãng + toàn bộ đối thủ; các hãng nhỏ gộp thành “Hãng khác”. Chủ đầu tư: top 400 theo giá trị CNTT/liên quan Fortinet; nhà thầu: top 300.</li>
+      <li>Tháng theo ngày đăng/cập nhật (cột C). Bộ lọc Từ tháng / Đến tháng dùng để chọn năm. Dòng giá vượt 110% giá trúng gói hoặc thiếu giá bị loại khỏi giá trị.</li>
+    </ul>
+  </section>
+</main>
+</div>
+<div id="vTB" style="display:none">
+<div class="filters">
+  <label>AM<select id="tbAM"></select></label>
+  <label>Phạm vi<span class="seg" id="tScope"><button data-v="fnt" class="on">Liên quan Fortinet</button><button data-v="all">Tất cả gói CNTT</button></span></label>
+  <label>Đóng thầu<span class="seg" id="tWhen"><button data-v="open" class="on">Chưa đóng</button><button data-v="7">Trong 7 ngày tới</button><button data-v="closed">Đã đóng gần đây</button></span></label>
+  <label>Tìm kiếm<input type="search" id="tQ" placeholder="Tên gói, chủ đầu tư, mã TBMT, hãng, sản phẩm…" autocomplete="off" style="min-width:280px"></label>
+</div>
+<main>
+  <div class="kpis" id="tKpi"></div>
+  <section>
+    <h2>Thông báo mời thầu (TBMT) — gói sắp đóng thầu</h2>
+    <p class="desc">Gói CNTT đã mời thầu, lấy từ báo cáo ngày muasamcong. Sắp xếp theo thời điểm đóng thầu gần nhất. <b>Liên quan Fortinet</b>: gói có hạng mục khớp FNT Keywords.</p>
+    <div class="tbl" style="max-height:680px"><table id="tTB"></table></div>
+    <button class="lk-more" id="tMore" style="display:none">Xem thêm</button>
+  </section>
+  <section>
+    <h2>Kế hoạch lựa chọn nhà thầu (KHLCNT) mới</h2>
+    <p class="desc">Gói đã có kế hoạch nhưng chưa mời thầu — cơ hội tiếp cận sớm chủ đầu tư. Dữ liệu 75 ngày gần nhất, mới nhất ở trên.</p>
+    <div class="tbl" style="max-height:520px"><table id="tKH"></table></div>
+  </section>
+</main>
+</div>
+<div id="tip"></div>
+<div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:100;font-size:15px;color:var(--t2)">Đang tải dữ liệu…</div>
+<script>
+
+function startDash(D){
+const YR=(()=>{const ms=D.dict.m.filter(Boolean).sort();const a=ms[0].slice(0,4),b=ms[ms.length-1].slice(0,4);return a===b?a:a+'–'+b})();document.getElementById('h1').textContent='Thị trường CNTT & cơ hội Fortinet — KQLCNT '+YR;document.title='KQLCNT '+YR+' – Thị trường CNTT & Fortinet';
+document.getElementById('sub').textContent='Nguồn: KQLCNT '+YR+' (muasamcong) • Đơn vị: tỷ VND • Giá trị hạng mục ≠ doanh số Fortinet • Dữ liệu cập nhật '+D.t;
+const M=D.dict.m.slice().sort(), AMS=D.dict.am, B=D.dict.b, BG=D.bg, C=D.dict.c, CTR=D.dict.ctr;
+const mIdx=D.dict.m.map(m=>M.indexOf(m));
+const PF={'Fortigate':'FortiGate','FortiGate':'FortiGate','FortiGate-as-a-Service':'FortiGate','Managed FortiGate':'FortiGate','FortiAP':'FortiAP / FortiWLM','FortiAP, FortiWLM':'FortiAP / FortiWLM','FortiADC':'FortiADC / FortiGSLB','FortiADC, FortiGSLB':'FortiADC / FortiGSLB','FortiAnalyzer':'FortiAnalyzer','FortiAnalyzer, FAZ-BD':'FortiAnalyzer','FortiWeb':'FortiWeb','FortiWeb, FortiAppSec Cloud':'FortiWeb','FortiClient, FortiEDR, FortiXDR':'FortiClient / EDR / ZTNA','FortiClient, FortiTrust-ZTNA':'FortiClient / EDR / ZTNA','Transeiver':'Phụ kiện / Transceiver','Accessories':'Phụ kiện / Transceiver','FortiExtender, FortiExtender Cloud':'FortiExtender','FortiCamera, FortiRecorder':'FortiCamera / FortiRecorder','FortiAuthenticator, FortiIdentity Cloud':'FortiAuthenticator / Token','FortiToken':'FortiAuthenticator / Token','Khác':'Khác'};
+const PN=D.dict.p.map(p=>PF[p]||p);
+const GRP=b=>{const g=BG[b]||'';return b==='Fortinet'?'fnt':g.startsWith('Đối thủ')?'comp':g==='Multi vendor'?'multi':'other'};
+const GCOL={fnt:'var(--fnt)',comp:'var(--comp)',multi:'var(--multi)',other:'var(--other)'};
+const GNAME={fnt:'Fortinet',comp:'Đối thủ',multi:'Multi vendor',other:'Khác / chưa xác minh'};
+const UNK='Chưa xác định hãng';
+const S={from:0,to:M.length-1,am:-1,scope:'all',unk:'hide',custSort:3,ctrSort:'fv',amSort:'rf'};
+const $=id=>document.getElementById(id);
+const fmt=v=>{v=v/1000; return v>=100?v.toLocaleString('vi-VN',{maximumFractionDigits:0}):v>=10?v.toLocaleString('vi-VN',{maximumFractionDigits:1}):v.toLocaleString('vi-VN',{maximumFractionDigits:2})};
+const pct=(a,b)=>b>0?(a/b*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%':'–';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mLabel=m=>{const [y,mm]=m.split('-');return 'T'+(+mm)+'/'+y};
+['fFrom','fTo'].forEach((id,k)=>{const s=$(id);M.forEach((m,i)=>s.add(new Option(mLabel(m),i)));s.value=k?M.length-1:0;s.onchange=()=>{S[k?'to':'from']=+s.value;render()}});
+const fa=$('fAM');fa.add(new Option('Tất cả',-1));AMS.map((a,i)=>[a,i]).sort((x,y)=>x[0]==='WhiteSpace'?1:y[0]==='WhiteSpace'?-1:x[0].localeCompare(y[0])).forEach(([a,i])=>fa.add(new Option(a,i)));fa.onchange=()=>{S.am=+fa.value;render()};
+function seg(id,key){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));S[key]=b.dataset.v;render()})}
+seg('fScope','scope');seg('fUnk','unk');
+const inM=di=>{const p=mIdx[di];return p>=S.from&&p<=S.to};
+const inAM=a=>S.am<0||a===S.am;
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(e,t.dataset.tip);else tip.style.display='none'});
+const tipHtml=(h,rows)=>'<div class="h">'+esc(h)+'</div>'+rows.map(r=>'<div class="k"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('');
+const attr=s=>s.replace(/"/g,'&quot;');
+function hbars(el,rows,max){max=max||Math.max(1,...rows.map(r=>r.segs.reduce((a,s)=>a+s.v,0)));
+  el.innerHTML=rows.length?rows.map(r=>{const tot=r.segs.reduce((a,s)=>a+s.v,0);return '<div class="hb" data-tip="'+attr(r.tip)+'"'+(r.click!=null?' data-click="'+r.click+'" style="cursor:pointer"':'')+'><div class="nm" title="'+attr(esc(r.name))+'">'+esc(r.name)+'</div><div class="tr" style="width:'+Math.max(.5,tot/max*100)+'%">'+r.segs.filter(s=>s.v>0).map(s=>'<span style="flex:'+s.v+' 0 0;background:'+s.c+'"></span>').join('')+'</div><div class="vl">'+fmt(tot)+'</div></div>'}).join(''):'<div class="muted">Không có dữ liệu</div>'}
+function stack100(el,parts){const tot=parts.reduce((a,p)=>a+p.v,0);
+  el.innerHTML='<div style="display:flex;gap:2px;height:28px;border-radius:6px;overflow:hidden">'+parts.filter(p=>p.v>0).map(p=>'<div data-tip="'+attr(tipHtml(p.n,[['Giá trị',fmt(p.v)+' tỷ'],['Tỷ trọng',pct(p.v,tot)]]))+'" style="flex:'+p.v+' 0 0;background:'+p.c+'"></div>').join('')+'</div>'+
+  '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;margin-top:10px">'+parts.map(p=>'<div style="font-size:12.5px"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+p.c+';margin-right:6px"></i>'+esc(p.n)+'<div style="font-size:16px;font-weight:600;font-variant-numeric:tabular-nums">'+fmt(p.v)+' <small class="muted" style="font-weight:400">tỷ • '+pct(p.v,tot)+'</small></div></div>').join('')+'</div>'}
+function monthChart(el,ser){const W=Math.max(420,el.clientWidth||520),H=220,pl=44,pr=8,pt=10,pb=26;
+  const n=ser.length,max=Math.max(1,...ser.map(s=>Math.max(s.a,s.b)));const step=niceStep(max/1000);const top=Math.ceil(max/1000/step)*step*1000;
+  const gw=(W-pl-pr)/n,bw=Math.min(22,(gw-10)/2);let g='';
+  for(let v=0;v<=top+1;v+=step*1000){const y=pt+(H-pt-pb)*(1-v/top);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--grid)"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end">'+(v/1000).toLocaleString('vi-VN')+'</text>'}
+  ser.forEach((s,i)=>{const x=pl+gw*i+gw/2;const h1=(H-pt-pb)*s.a/top,h2=(H-pt-pb)*s.b/top,y0=H-pb;
+    const t=attr(tipHtml(mLabel(s.m),[['Hạng mục CNTT',fmt(s.a)+' tỷ'],['Liên quan Fortinet',fmt(s.b)+' tỷ'],['Hãng Fortinet',fmt(s.f)+' tỷ'],['Số gói CNTT',s.n.toLocaleString('vi-VN')]]));
+    g+='<rect x="'+(x-gw/2)+'" y="'+pt+'" width="'+gw+'" height="'+(H-pt-pb)+'" fill="transparent" data-tip="'+t+'"/>';
+    g+=bar(x-bw-1,y0,bw,h1,'var(--s1)',t)+bar(x+1,y0,bw,h2,'var(--s2)',t);
+    if(n<=14||i%2===0)g+='<text x="'+x+'" y="'+(H-8)+'" text-anchor="middle">'+(n>12?s.m.slice(5)+'/'+s.m.slice(2,4):'T'+(+s.m.slice(5)))+'</text>'});
+  el.innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Diễn biến theo tháng">'+g+'</svg>'}
+function bar(x,y0,w,h,c,t){if(h<=0)return '';const r=Math.min(4,h,w/2);return '<path data-tip="'+t+'" fill="'+c+'" d="M'+x+','+y0+'V'+(y0-h+r)+'Q'+x+','+(y0-h)+' '+(x+r)+','+(y0-h)+'H'+(x+w-r)+'Q'+(x+w)+','+(y0-h)+' '+(x+w)+','+(y0-h+r)+'V'+y0+'Z"/>'}
+function niceStep(m){const raw=m/4,p=Math.pow(10,Math.floor(Math.log10(raw||1))),n=raw/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
+function table(el,cols,rows,sortKey,onSort){
+  el.innerHTML='<thead><tr>'+cols.map(c=>'<th class="'+(c.r?'r':'')+'" data-k="'+c.k+'">'+esc(c.h)+(c.k===sortKey?' ▾':'')+'</th>').join('')+'</tr></thead><tbody>'+
+  (rows.length?rows.map(r=>'<tr>'+cols.map(c=>'<td class="'+(c.r?'r':'')+'">'+(c.f?c.f(r):esc(r[c.k]??''))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+cols.length+'" class="muted">Không có dữ liệu</td></tr>')+'</tbody>';
+  if(onSort)el.querySelectorAll('th').forEach(th=>{const c=cols.find(x=>String(x.k)===th.dataset.k);if(c&&c.r)th.onclick=()=>onSort(c.k)})}
+const shareCell=(a,b)=>{const p=b>0?a/b:0;return '<span class="share"><b style="width:'+Math.round(p*50)+'px"></b>'+pct(a,b)+'</span>'};
+
+function render(){if(window.__lkRun)window.__lkRun();
+  const fntOnly=S.scope==='fnt';
+  const brand={},brandF={},grpAll={fnt:0,comp:0,multi:0,other:0},grpF={fnt:0,comp:0,multi:0,other:0},prod={},heat={},compT={},amA={};
+  const mon=M.map(m=>({m,a:0,b:0,f:0,n:0}));
+  let itTot=0,rfTot=0,fTot=0,unk=0;
+  for(const r of D.items){const [m,a,b,rf,pf,p,v]=r;if(!inM(m))continue;
+    const bn=B[b],g=GRP(bn);
+    if(!amA[a])amA[a]={it:0,rf:0,f:0,c:0,pk:0,pkf:0,gv:0};
+    const A=amA[a];
+    if(!fntOnly||pf){A.it+=v;if(rf){A.rf+=v;if(g==='fnt')A.f+=v;if(g==='comp')A.c+=v}}
+    if(!inAM(a))continue; if(fntOnly&&!pf)continue;
+    itTot+=v;mon[mIdx[m]].a+=v; if(bn===UNK)unk+=v;
+    brand[bn]=(brand[bn]||0)+v; grpAll[g]+=v;
+    if(rf){rfTot+=v;mon[mIdx[m]].b+=v;brandF[bn]=(brandF[bn]||0)+v;grpF[g]+=v;if(g==='fnt'){fTot+=v;mon[mIdx[m]].f+=v}
+      const pn=PN[p]||'Khác';const P=prod[pn]||(prod[pn]={t:0,f:0,c:0,b:{}});P.t+=v;if(g==='fnt')P.f+=v;if(g==='comp'){P.c+=v;P.b[bn]=(P.b[bn]||0)+v;compT[bn]=(compT[bn]||0)+v;(heat[bn]||(heat[bn]={}))[pn]=(heat[bn][pn]||0)+v}}
+  }
+  let pkN=0,pkF=0,gv=0;
+  for(const r of D.pk){const [m,a,f,cu,n,v]=r;if(!inM(m))continue;if(!amA[a])amA[a]={it:0,rf:0,f:0,c:0,pk:0,pkf:0,gv:0};if(!fntOnly||f){amA[a].pk+=n;amA[a].gv+=v}if(f)amA[a].pkf+=n;
+    if(!inAM(a))continue;if(fntOnly&&!f)continue;pkN+=n;gv+=v;if(f)pkF+=n;mon[mIdx[m]].n+=n}
+  $('kpis').innerHTML=[
+    ['Giá trị hạng mục CNTT',fmt(itTot),'tỷ',pkN.toLocaleString('vi-VN')+' gói CNTT',''],
+    ['Hạng mục liên quan Fortinet',fmt(rfTot),'tỷ',pkF.toLocaleString('vi-VN')+' gói liên quan Fortinet • '+pct(rfTot,itTot)+' giá trị CNTT',''],
+    ['Giá trị hãng Fortinet',fmt(fTot),'tỷ','Tỷ trọng '+pct(fTot,rfTot)+' trong hạng mục liên quan','hl'],
+    ['Giá trị đối thủ (hạng mục liên quan)',fmt(grpF.comp),'tỷ',pct(grpF.comp,rfTot)+' hạng mục liên quan',''],
+    ['Tổng giá trúng cả gói',fmt(gv),'tỷ','Chỉ số riêng, không cộng vào giá trị hãng','']
+  ].map(k=>'<div class="kpi '+k[4]+'"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'<small>'+k[2]+'</small></div><div class="n">'+k[3]+'</div></div>').join('');
+  $('dq').innerHTML='<b>Chất lượng dữ liệu:</b> '+pct(unk,itTot)+' giá trị CNTT trong bộ lọc hiện tại <b>chưa xác định hãng</b>'+(S.unk==='hide'?' (đang ẩn khỏi xếp hạng hãng)':'')+'. Các dòng thiếu giá hoặc giá vượt 110% giá trúng gói không được tính.';
+  const brRows=(obj,n)=>Object.entries(obj).filter(([b])=>S.unk==='show'||(b!==UNK&&b!=='Hãng khác')).sort((x,y)=>y[1]-x[1]).slice(0,n);
+  const tot1=itTot;
+  hbars($('cBrands'),brRows(brand,20).map(([b,v])=>({name:b,segs:[{v,c:GCOL[GRP(b)]}],tip:tipHtml(b,[['Nhóm',GNAME[GRP(b)]],['Giá trị CNTT',fmt(v)+' tỷ'],['Tỷ trọng',pct(v,tot1)],['Trong đó liên quan Fortinet',fmt(brandF[b]||0)+' tỷ']])})));
+  stack100($('cGroupAll'),['fnt','comp','multi','other'].map(k=>({n:GNAME[k],v:grpAll[k],c:GCOL[k]})));
+  monthChart($('cMonth'),mon);
+  stack100($('cGroupFnt'),['fnt','comp','multi','other'].map(k=>({n:GNAME[k],v:grpF[k],c:GCOL[k]})));
+  hbars($('cBrandsFnt'),brRows(brandF,15).map(([b,v])=>({name:b,segs:[{v,c:GCOL[GRP(b)]}],tip:tipHtml(b,[['Nhóm',GNAME[GRP(b)]],['Giá trị liên quan Fortinet',fmt(v)+' tỷ'],['Tỷ trọng',pct(v,rfTot)]])})));
+  const prows=Object.entries(prod).map(([n,P])=>{const tc=Object.entries(P.b).sort((a,b)=>b[1]-a[1]).slice(0,3);return {n,t:P.t,f:P.f,c:P.c,top:tc}}).sort((a,b)=>b.t-a.t);
+  table($('tProd'),[{h:'Dòng sản phẩm',k:'n',f:r=>'<b>'+esc(r.n)+'</b>'},{h:'Liên quan (tỷ)',k:'t',r:1,f:r=>fmt(r.t)},{h:'Hãng Fortinet (tỷ)',k:'f',r:1,f:r=>fmt(r.f)},{h:'Tỷ trọng FNT',k:'s',r:1,f:r=>shareCell(r.f,r.t)},{h:'Đối thủ dẫn đầu',k:'top',f:r=>r.top.map(([b,v])=>'<span class="pill">'+esc(b)+' '+fmt(v)+'</span>').join(' ')||'<span class="muted">–</span>'}],prows,'t');
+  const comps=Object.entries(compT).sort((a,b)=>b[1]-a[1]);
+  hbars($('cComp'),comps.slice(0,20).map(([b,v])=>{const pr=Object.entries(heat[b]).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([p,x])=>[p,fmt(x)+' tỷ']);return {name:b,segs:[{v,c:'var(--comp)'}],tip:tipHtml(b,[['Giá trị hạng mục liên quan',fmt(v)+' tỷ'],['So với Fortinet',fTot>0?(v/fTot).toLocaleString('vi-VN',{maximumFractionDigits:2})+'×':'–'],...pr])}}).concat(fTot>0?[{name:'▶ Fortinet (đối chiếu)',segs:[{v:fTot,c:'var(--fnt)'}],tip:tipHtml('Fortinet',[['Giá trị',fmt(fTot)+' tỷ']])}]:[]));
+  const topC=comps.slice(0,12).map(x=>x[0]);const topP=prows.filter(p=>p.c>0).slice(0,8).map(p=>p.n);
+  let hmax=0;topC.forEach(b=>topP.forEach(p=>hmax=Math.max(hmax,(heat[b]||{})[p]||0)));
+  $('tHeat').innerHTML='<thead><tr><th>Đối thủ</th>'+topP.map(p=>'<th class="r" style="white-space:normal;min-width:70px">'+esc(p)+'</th>').join('')+'</tr></thead><tbody>'+topC.map(b=>'<tr><td><b>'+esc(b)+'</b></td>'+topP.map(p=>{const v=(heat[b]||{})[p]||0;const a=v>0?0.12+0.78*Math.sqrt(v/hmax):0;return '<td class="c" style="background:'+(v>0?'color-mix(in srgb,var(--comp) '+Math.round(a*100)+'%,transparent)':'')+';color:'+(a>.55?'#fff':'inherit')+'">'+(v>0?fmt(v):'<span class="muted">·</span>')+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
+  const amRows=Object.entries(amA).map(([a,A])=>({a:+a,n:AMS[a],...A})).filter(r=>r.it>0||r.pk>0);
+  amRows.sort((x,y)=>(y[S.amSort]||0)-(x[S.amSort]||0));
+  hbars($('cAM'),amRows.slice().sort((x,y)=>y.rf-x.rf).map(r=>({name:r.n+(r.a===S.am?' ●':''),click:r.a,segs:[{v:r.f,c:'var(--fnt)'},{v:r.c,c:'var(--comp)'},{v:Math.max(0,r.rf-r.f-r.c),c:'var(--other)'}],tip:tipHtml(r.n,[['Liên quan Fortinet',fmt(r.rf)+' tỷ'],['Hãng Fortinet',fmt(r.f)+' tỷ ('+pct(r.f,r.rf)+')'],['Đối thủ',fmt(r.c)+' tỷ'],['Gói liên quan FNT',r.pkf]])})));
+  table($('tAM'),[{h:'AM',k:'n',f:r=>'<a href="#" data-am="'+r.a+'" style="color:inherit;font-weight:'+(r.a===S.am?700:500)+'">'+esc(r.n)+'</a>'},{h:'Gói CNTT',k:'pk',r:1,f:r=>r.pk.toLocaleString('vi-VN')},{h:'Gói FNT',k:'pkf',r:1,f:r=>r.pkf.toLocaleString('vi-VN')},{h:'CNTT (tỷ)',k:'it',r:1,f:r=>fmt(r.it)},{h:'Liên quan FNT',k:'rf',r:1,f:r=>fmt(r.rf)},{h:'Hãng Fortinet',k:'f',r:1,f:r=>fmt(r.f)},{h:'Hãng đối thủ',k:'c',r:1,f:r=>fmt(r.c)},{h:'Tỷ trọng FNT',k:'sh',r:1,f:r=>shareCell(r.f,r.rf)}],amRows,S.amSort,k=>{S.amSort=k==='sh'?'f':k;render()});
+  const cu={};for(const r of D.cust){const [c,m,a,it,rf,f,cp]=r;if(!inM(m)||!inAM(a))continue;const X=cu[c]||(cu[c]={c,am:{},it:0,rf:0,f:0,cp:0});X.it+=it;X.rf+=rf;X.f+=f;X.cp+=cp;X.am[a]=(X.am[a]||0)+it+rf}
+  const cpk={};for(const r of D.pk){const [m,a,f,c,n,v]=r;if(c<0||!inM(m)||!inAM(a))continue;const X=cpk[c]||(cpk[c]={n:0,nf:0,gv:0});X.n+=n;if(f)X.nf+=n;X.gv+=v}
+  const q=$('qCust').value.trim().toLowerCase();
+  const ck=['','','','it','rf','f','cp','n','nf'][S.custSort]||'it';
+  let crow=Object.values(cu).map(X=>({...X,name:C[X.c],amN:Object.entries(X.am).sort((a,b)=>b[1]-a[1]).map(([a])=>AMS[a]).slice(0,2).join(', '),n:(cpk[X.c]||{}).n||0,nf:(cpk[X.c]||{}).nf||0})).filter(X=>(!fntOnly||X.rf>0)&&(!q||X.name.toLowerCase().includes(q)));
+  const sk=fntOnly&&S.custSort===3?'rf':ck;crow.sort((a,b)=>b[sk]-a[sk]);crow=crow.slice(0,60);
+  const ckeys={it:3,rf:4,f:5,cp:6,n:7,nf:8};
+  table($('tCust'),[{h:'#',k:'i',f:r=>crow.indexOf(r)+1},{h:'Chủ đầu tư',k:'name',f:r=>esc(r.name)},{h:'AM',k:'amN',f:r=>'<span class="pill">'+esc(r.amN)+'</span>'},{h:'Gói CNTT',k:'n',r:1,f:r=>r.n},{h:'Gói FNT',k:'nf',r:1,f:r=>r.nf},{h:'CNTT (tỷ)',k:'it',r:1,f:r=>fmt(r.it)},{h:'Liên quan FNT',k:'rf',r:1,f:r=>fmt(r.rf)},{h:'Hãng Fortinet',k:'f',r:1,f:r=>r.f>0?'<b style="color:var(--fnt)">'+fmt(r.f)+'</b>':'0'},{h:'Hãng đối thủ',k:'cp',r:1,f:r=>fmt(r.cp)}],crow,sk,k=>{S.custSort=ckeys[k];render()});
+  const ct={};for(const r of D.ctr){const [c,m,a,f,n,v]=r;if(!inM(m)||!inAM(a))continue;if(fntOnly&&!f)continue;const X=ct[c]||(ct[c]={name:CTR[c],n:0,v:0,fn:0,fv:0});X.n+=n;X.v+=v;if(f){X.fn+=n;X.fv+=v}}
+  const crs=Object.values(ct);
+  hbars($('cCtr'),crs.slice().sort((a,b)=>b.fv-a.fv).filter(x=>x.fv>0).slice(0,15).map(x=>({name:x.name,segs:[{v:x.fv,c:'var(--s3)'}],tip:tipHtml(x.name,[['Giá trúng gói liên quan FNT',fmt(x.fv)+' tỷ'],['Số gói liên quan FNT',x.fn],['Tổng giá trúng gói CNTT',fmt(x.v)+' tỷ'],['Số gói CNTT',x.n]])})));
+  crs.sort((a,b)=>b[S.ctrSort]-a[S.ctrSort]);
+  table($('tCtr'),[{h:'Nhà thầu trúng',k:'name',f:r=>esc(r.name)},{h:'Gói CNTT',k:'n',r:1},{h:'Giá trúng gói CNTT',k:'v',r:1,f:r=>fmt(r.v)},{h:'Gói FNT',k:'fn',r:1},{h:'Giá trúng gói FNT',k:'fv',r:1,f:r=>fmt(r.fv)}],crs.slice(0,60),S.ctrSort,k=>{S.ctrSort=k;render()});
+  const q2=$('qPkg').value.trim().toLowerCase();
+  const pk=D.topP.filter(p=>{const mi=M.indexOf(p[1]);return mi>=S.from&&mi<=S.to&&(S.am<0||p[2]===AMS[S.am])&&(!q2||(p.slice(0,7).join(' ').toLowerCase().includes(q2)))});
+  table($('tPkg'),[{h:'Mã gói',k:0,f:r=>'<span style="font-family:ui-monospace,monospace;font-size:11.5px">'+esc(r[0])+'</span>'},{h:'Tháng',k:1,f:r=>mLabel(r[1])},{h:'AM',k:2,f:r=>'<span class="pill">'+esc(r[2])+'</span>'},{h:'Chủ đầu tư',k:3,f:r=>esc(r[3])},{h:'Tên gói',k:4,f:r=>esc(r[4])},{h:'Nhà thầu trúng',k:6,f:r=>esc(r[6])},{h:'Giá trúng gói',k:5,r:1,f:r=>fmt(r[5])},{h:'Hạng mục liên quan FNT',k:7,r:1,f:r=>fmt(r[7])},{h:'Hãng Fortinet',k:8,r:1,f:r=>r[8]>0?'<b style="color:var(--fnt)">'+fmt(r[8])+'</b>':'0'},{h:'Hãng đối thủ',k:9,r:1,f:r=>fmt(r[9])}],pk.slice(0,200),7);
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-am]');const b=e.target.closest('[data-click]');const v=a?a.dataset.am:b?b.dataset.click:null;if(v==null)return;e.preventDefault();S.am=S.am===+v?-1:+v;fa.value=S.am;render()});
+$('qCust').oninput=render;$('qPkg').oninput=render;
+
+(function(){
+const GL=D.gl||[], BM=(D.dict.bm||[]), CU=(D.dict.cu||[]), CT=(D.dict.ct||[]), MM=D.dict.m, SH=D.sheet||{};
+const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase().replace(/[^a-z0-9]/g,' ');
+const nBM=BM.map(nrm), nCU=CU.map(nrm), nCT=CT.map(nrm);
+let nName=null;
+const LS={by:'all',scope:'all',sort:'p',dir:-1,lim:200};
+const q=$('lkQ'), by=$('lkBy');
+$('lkScope').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('lkScope').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));LS.scope=b.dataset.v;LS.lim=200;run()});
+by.onchange=()=>{LS.by=by.value;LS.lim=200;run()};
+let t0;q.oninput=()=>{clearTimeout(t0);t0=setTimeout(()=>{LS.lim=200;run()},180)};
+$('lkMore').onclick=()=>{LS.lim+=300;run()};
+const hi=(s,toks)=>{let h=esc(s);if(!toks.length)return h;const ns=nrm(s);let marks=[];toks.forEach(tk=>{let i=ns.indexOf(tk);while(i>=0){if(i===0||ns[i-1]===' ')marks.push([i,i+tk.length]);i=ns.indexOf(tk,i+tk.length)}});
+  if(!marks.length||ns.length!==String(s).length)return h;marks.sort((a,b)=>a[0]-b[0]);let o='',p=0;for(const [a,b] of marks){if(a<p)continue;o+=esc(String(s).slice(p,a))+'<mark>'+esc(String(s).slice(a,b))+'</mark>';p=b}return o+esc(String(s).slice(p))};
+const link=r=>r[0]?'<a href="https://dauthau.asia/ketqua/luachon-nhathau/?q='+encodeURIComponent(String(r[0]).split('-')[0])+'" target="_blank" rel="noopener">Xem</a>':'';
+window.__lkRun=run;
+function run(){
+  const raw=q.value.trim(), toks=nrm(raw).split(' ').filter(Boolean);
+  const wrap=$('lkWrap'), sum=$('lkSum'), chips=$('lkChips'), more=$('lkMore');
+  if(!toks.length){wrap.style.display='none';more.style.display='none';chips.innerHTML='';sum.innerHTML=GL.length?'Có <b>'+GL.length.toLocaleString('vi-VN')+'</b> gói thầu trong dữ liệu. Gõ tên để tra cứu.':'Chưa có dữ liệu gói thầu.';return}
+  if(LS.by==='pkg'&&!nName)nName=GL.map(r=>nrm(r[0]+' '+r[6]));
+  const okM=i=>{const mi=M.indexOf(MM[i]);return mi<0||(mi>=S.from&&mi<=S.to)};
+  const has=(s)=>toks.every(t=>(' '+s).indexOf(' '+t)>=0);
+  const res=[];const cnt={bm:{},ct:{},cu:{}};
+  for(let i=0;i<GL.length;i++){const r=GL[i];
+    if(!okM(r[1]))continue; if(S.am>=0&&AMS[r[2]]!==AMS[S.am])continue;
+    if(LS.scope==='it'&&!r[8])continue; if(LS.scope==='fnt'&&!r[9])continue;
+    let m=false;
+    if(LS.by==='bmt')m=has(nBM[r[3]]);else if(LS.by==='ctr')m=has(nCT[r[5]]);else if(LS.by==='cust')m=has(nCU[r[4]]);
+    else if(LS.by==='pkg'){if(!nName)nName=GL.map(x=>nrm(x[0]+' '+x[6]));m=has(nName[i])}
+    else m=has(nBM[r[3]])||has(nCT[r[5]])||has(nCU[r[4]])||has(nrm(r[0]));
+    if(!m)continue;res.push(r);
+    if(LS.by!=='pkg'){if(has(nBM[r[3]]))cnt.bm[r[3]]=(cnt.bm[r[3]]||0)+1;if(has(nCT[r[5]]))cnt.ct[r[5]]=(cnt.ct[r[5]]||0)+1;if(has(nCU[r[4]]))cnt.cu[r[4]]=(cnt.cu[r[4]]||0)+1}
+  }
+  const key={p:7,m:1,n:6,b:3,c:5,u:4};const k=key[LS.sort];
+  res.sort((a,b)=>{let x=a[k],y=b[k];if(LS.sort==='m'){x=M.indexOf(MM[x]);y=M.indexOf(MM[y])}else if(LS.sort==='b'){x=BM[x];y=BM[y]}else if(LS.sort==='c'){x=CT[x];y=CT[y]}else if(LS.sort==='u'){x=CU[x];y=CU[y]}
+    return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'vi'))*LS.dir});
+  const tot=res.reduce((a,r)=>a+(r[7]||0),0), nf=res.filter(r=>r[9]).length, totf=res.reduce((a,r)=>a+(r[9]?r[7]:0),0);
+  sum.innerHTML='<b>'+res.length.toLocaleString('vi-VN')+'</b> gói • tổng giá trúng <b>'+fmt(tot)+'</b> tỷ • <b>'+nf+'</b> gói liên quan Fortinet ('+fmt(totf)+' tỷ)';
+  const LAB={bmt:'Bên mời thầu',ctr:'Nhà thầu',cust:'Chủ đầu tư'};const top=(o,d,lab)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([i,n])=>'<button class="lk-chip" data-lk="'+esc(lab)+'" data-v="'+esc(d[i])+'" title="'+esc(LAB[lab]+': '+d[i])+'"><span style="margin:0 4px 0 0">'+LAB[lab]+'</span>'+esc(d[i])+'<span>'+n+' gói</span></button>').join('');
+  chips.innerHTML=res.length&&LS.by!=='pkg'?(top(cnt.bm,BM,'bmt')+top(cnt.ct,CT,'ctr')+top(cnt.cu,CU,'cust')):'';
+  chips.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{q.value=b.dataset.v;by.value=b.dataset.lk;LS.by=b.dataset.lk;LS.lim=200;run()});
+  const show=res.slice(0,LS.lim);
+  const cols=[['m','Tháng',0],['n','Mã / tên gói',0],['b','Bên mời thầu',0],['u','Chủ đầu tư',0],['c','Nhà thầu trúng',0],['p','Giá trúng (tỷ)',1]];
+  $('tLk').innerHTML='<thead><tr>'+cols.map(c=>'<th class="'+(c[2]?'r':'')+'" data-s="'+c[0]+'">'+c[1]+(LS.sort===c[0]?(LS.dir<0?' ▾':' ▴'):'')+'</th>').join('')+'<th>Link</th></tr></thead><tbody>'+
+    (show.length?show.map(r=>'<tr><td style="white-space:nowrap">'+(M.indexOf(MM[r[1]])>=0?mLabel(MM[r[1]]):'–')+'</td><td><span style="font-family:ui-monospace,monospace;font-size:11.5px">'+esc(r[0])+'</span>'+(r[9]?' <span class="fnt-tag">FNT</span>':'')+'<br>'+hi(r[6],LS.by==='pkg'?toks:[])+'</td><td>'+hi(BM[r[3]],LS.by==='all'||LS.by==='bmt'?toks:[])+'</td><td>'+hi(CU[r[4]],LS.by==='all'||LS.by==='cust'?toks:[])+'</td><td>'+hi(CT[r[5]],LS.by==='all'||LS.by==='ctr'?toks:[])+'</td><td class="r">'+(r[7]?fmt(r[7]):'–')+'</td><td>'+link(r)+'</td></tr>').join(''):'<tr><td colspan="7" class="muted">Không tìm thấy gói nào.</td></tr>')+'</tbody>';
+  $('tLk').querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{const s=th.dataset.s;if(LS.sort===s)LS.dir*=-1;else{LS.sort=s;LS.dir=(s==='p'||s==='m')?-1:1}run()});
+  wrap.style.display='';more.style.display=res.length>LS.lim?'':'none';more.textContent='Xem thêm ('+(res.length-LS.lim).toLocaleString('vi-VN')+' gói)';
+}
+run();
+})();
+
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150)});
+render();
+}
+
+function startTB(T){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ty=v=>v>0?(v/1e9).toLocaleString('vi-VN',{maximumFractionDigits:v>=1e10?0:2}):'–';
+  const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase().replace(/[^a-z0-9]/g,' ');
+  if(!T||!T.tb){$('tKpi').innerHTML='<div class="warn">Chưa có dữ liệu TBMT/KHLCNT.</div>';return}
+  const S={am:'',scope:'fnt',when:'open',q:'',lim:200};
+  const ams=[...new Set(T.tb.map(r=>r[4]).concat(T.kh.map(r=>r[4])))].filter(Boolean).sort((a,b)=>a==='WhiteSpace'?1:b==='WhiteSpace'?-1:a.localeCompare(b));
+  const sel=$('tbAM');sel.appendChild(new Option('Tất cả',''));ams.forEach(a=>sel.appendChild(new Option(a,a)));sel.onchange=()=>{S.am=sel.value;S.lim=200;run()};
+  const seg=(id,k)=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));S[k]=b.dataset.v;S.lim=200;run()});
+  seg('tScope','scope');seg('tWhen','when');
+  let tq;$('tQ').oninput=()=>{clearTimeout(tq);tq=setTimeout(()=>{S.q=$('tQ').value;S.lim=200;run()},200)};
+  $('tMore').onclick=()=>{S.lim+=300;run()};
+  const TBn=T.tb.map(r=>nrm([r[0],r[2],r[3],r[5],r[12],r[13],r[14],r[15]].join(' ')));
+  const KHn=T.kh.map(r=>nrm([r[0],r[1],r[2],r[3],r[5],r[12],r[13]].join(' ')));
+  const pad=n=>('0'+n).slice(-2), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  const dvn=s=>{s=String(s||'');if(!s)return '–';const t=s.slice(11,16);return s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)+(t?' '+t:'')};
+  const tag='<span class="fnt-tag">FNT</span>';
+  function run(){
+    const now=new Date(),nowS=iso(now),d7=iso(new Date(now.getTime()+7*864e5));
+    const toks=nrm(S.q).split(' ').filter(Boolean),has=s=>toks.every(t=>(' '+s).indexOf(' '+t)>=0);
+    const tb=[];let nOpen=0,n7=0;
+    T.tb.forEach((r,i)=>{
+      if(S.am&&r[4]!==S.am)return; if(S.scope==='fnt'&&r[11]!=='Có')return; if(toks.length&&!has(TBn[i]))return;
+      const d=String(r[8]||''),open=!d||d>=nowS; if(open)nOpen++; if(open&&d&&d<=d7)n7++;
+      if(S.when==='open'&&!open)return; if(S.when==='7'&&!(open&&d&&d<=d7))return; if(S.when==='closed'&&open)return;
+      tb.push(r)});
+    if(S.when==='closed')tb.sort((a,b)=>String(b[8]).localeCompare(String(a[8])));
+    const kh=T.kh.filter((r,i)=>(!S.am||r[4]===S.am)&&(S.scope!=='fnt'||r[11]==='Có')&&(!toks.length||has(KHn[i])));
+    const sum=tb.reduce((a,r)=>a+(+r[9]||0),0),nf=tb.filter(r=>r[11]==='Có').length;
+    $('tKpi').innerHTML=[
+      ['Gói TBMT đang hiển thị',tb.length.toLocaleString('vi-VN'),'',nf+' gói liên quan Fortinet',''],
+      ['Tổng giá gói thầu',ty(sum),'tỷ','Giá gói theo TBMT',''],
+      ['Chưa đóng thầu',nOpen.toLocaleString('vi-VN'),'','Theo bộ lọc AM / phạm vi / tìm kiếm',''],
+      ['Đóng thầu trong 7 ngày',n7.toLocaleString('vi-VN'),'','Cần ưu tiên liên hệ','hl'],
+      ['KHLCNT mới',kh.length.toLocaleString('vi-VN'),'','Gói có kế hoạch, chưa mời thầu','']
+    ].map(k=>'<div class="kpi '+k[4]+'"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'<small>'+k[2]+'</small></div><div class="n">'+k[3]+'</div></div>').join('');
+    const due=d=>{if(!d)return '';const ms=Date.parse(String(d).length>10?d:d+'T23:59')-now.getTime();const n=Math.ceil(ms/864e5);return ms<0?'<span class="due">đã đóng</span>':'<span class="due'+(n<=3?' h':'')+'">'+(n<=0?'hôm nay':'còn '+n+' ngày')+'</span>'};
+    const show=tb.slice(0,S.lim);
+    $('tTB').innerHTML='<thead><tr><th>Đóng thầu</th><th>Mã / tên gói</th><th>Chủ đầu tư</th><th>AM</th><th>Hình thức</th><th class="r">Giá gói (tỷ)</th><th>Sản phẩm Fortinet / hãng yêu cầu</th><th>Link</th></tr></thead><tbody>'+
+      (show.length?show.map(r=>'<tr><td style="white-space:nowrap">'+dvn(r[8])+'<br>'+due(r[8])+'</td><td><span style="font-family:ui-monospace,monospace;font-size:11.5px">'+esc(r[0])+'</span>'+(r[11]==='Có'?' '+tag:'')+'<br>'+esc(r[2])+(r[15]?'<div class="muted" style="font-size:11.5px;margin-top:3px">'+esc(r[15])+'</div>':'')+'</td><td>'+esc(r[3])+'</td><td><span class="pill">'+esc(r[4])+'</span></td><td>'+esc(r[7])+'</td><td class="r">'+ty(+r[9])+'</td><td>'+(r[12]?'<b style="color:var(--fnt)">'+esc(r[12])+'</b>':'')+(r[14]?'<div class="muted" style="font-size:11.5px">Hãng: '+esc(r[14])+'</div>':'')+(!r[12]&&r[13]?'<div class="muted" style="font-size:11.5px">'+esc(r[13])+'</div>':'')+'</td><td><a href="https://dauthau.asia/thongbao/moithau/?q='+encodeURIComponent(String(r[0]).split('-')[0])+'" target="_blank" rel="noopener">Xem</a></td></tr>').join(''):'<tr><td colspan="8" class="muted">Không có gói nào theo bộ lọc.</td></tr>')+'</tbody>';
+    $('tMore').style.display=tb.length>S.lim?'':'none';$('tMore').textContent='Xem thêm ('+(tb.length-S.lim).toLocaleString('vi-VN')+' gói)';
+    $('tKH').innerHTML='<thead><tr><th>Ngày đăng</th><th>Mã / tên gói</th><th>Chủ đầu tư</th><th>AM</th><th class="r">Giá gói (tỷ)</th><th>Sản phẩm Fortinet / từ khóa</th><th>Link</th></tr></thead><tbody>'+
+      (kh.length?kh.slice(0,300).map(r=>'<tr><td style="white-space:nowrap">'+dvn(r[10])+'</td><td><span style="font-family:ui-monospace,monospace;font-size:11.5px">'+esc(r[0])+'</span>'+(r[11]==='Có'?' '+tag:'')+'<br>'+esc(r[1])+'</td><td>'+esc(r[3])+'</td><td><span class="pill">'+esc(r[4])+'</span></td><td class="r">'+ty(+r[9])+'</td><td>'+(r[12]?'<b style="color:var(--fnt)">'+esc(r[12])+'</b>':'')+(r[13]?'<div class="muted" style="font-size:11.5px">'+esc(r[13])+'</div>':'')+'</td><td><a href="https://dauthau.asia/kehoach/luachon-nhathau/?q='+encodeURIComponent(r[0])+'" target="_blank" rel="noopener">Xem</a></td></tr>').join(''):'<tr><td colspan="7" class="muted">Không có kế hoạch nào theo bộ lọc.</td></tr>')+'</tbody>';
+  }
+  run();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('vKQ').style.display=b.dataset.t==='kq'?'':'none';document.getElementById('vTB').style.display=b.dataset.t==='tb'?'':'none';
+  if(b.dataset.t==='kq')dispatchEvent(new Event('resize'));scrollTo(0,0)});
+
+fetch('https://script.google.com/macros/s/AKfycbxYXVQ3hGuk1__KEuodCYh65qutAdcWjMQ9KGso5CY_ZTsMV9EQLh5A_eDmk8_207-X6A/exec?data=1',{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(async function(all){
+  try{
+    const un=async b64=>{const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
+    const [a,b,c]=all.split('|');const D=await un(a);D.gl=await un(b);const TBD=c?await un(c):null;
+    document.getElementById('loading').remove(); try{startDash(D)}catch(e){console.error(e)} try{startTB(TBD)}catch(e){document.getElementById('tKpi').innerHTML='<div class="warn">Lỗi TB: '+e.message+'</div>'}
+  }catch(e){document.getElementById('loading').textContent='Lỗi đọc dữ liệu: '+e.message}
+}).catch(function(e){document.getElementById('loading').textContent='Lỗi tải dữ liệu: '+e.message+' — vui lòng tải lại trang.'});
+</script>
+</body>
+</html>
