@@ -483,13 +483,16 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
   document.getElementById('vKQ').style.display=b.dataset.t==='kq'?'':'none';document.getElementById('vTB').style.display=b.dataset.t==='tb'?'':'none';
   if(b.dataset.t==='kq')dispatchEvent(new Event('resize'));scrollTo(0,0)});
 
-fetch('https://script.google.com/macros/s/AKfycbxYXVQ3hGuk1__KEuodCYh65qutAdcWjMQ9KGso5CY_ZTsMV9EQLh5A_eDmk8_207-X6A/exec?data=1',{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(async function(all){
+const EXEC='https://script.google.com/macros/s/AKfycbxYXVQ3hGuk1__KEuodCYh65qutAdcWjMQ9KGso5CY_ZTsMV9EQLh5A_eDmk8_207-X6A/exec';
+function kqAsk(msg){const L=document.getElementById('loading');L.innerHTML='<form id="pwf" style="display:flex;flex-direction:column;gap:12px;align-items:stretch;width:min(320px,86vw)">'+'<div style="font-size:18px;font-weight:600;color:var(--t1)">KQLCNT – Thị trường CNTT &amp; Fortinet</div>'+'<label style="font-size:14px">Mật khẩu<input type="password" id="pw" autocomplete="current-password" style="display:block;width:100%;margin-top:6px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--t1)"></label>'+'<button style="font:inherit;font-size:15px;padding:10px;border:0;border-radius:8px;background:var(--t1);color:var(--surface);cursor:pointer">Xem báo cáo</button>'+'<div id="pwm" style="font-size:13px;color:var(--fnt);min-height:18px"></div></form>';document.getElementById('pwm').textContent=msg||'';document.getElementById('pwf').onsubmit=e=>{e.preventDefault();const p=document.getElementById('pw').value.trim();if(p)kqGo(p)};setTimeout(()=>document.getElementById('pw').focus(),50)}
+function kqGo(pw){const L=document.getElementById('loading');L.textContent='Đang tải dữ liệu…';fetch(EXEC,{method:'POST',credentials:'omit',cache:'no-store',body:pw}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(t=>{if(t==='SAI_MAT_KHAU'){try{localStorage.removeItem('kq_pw')}catch(e){}kqAsk('Mật khẩu không đúng.');return null}try{localStorage.setItem('kq_pw',pw)}catch(e){}return t}).then(async function(all){if(all===null)return;
   try{
     const un=async b64=>{const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
     const [a,b,c]=all.split('|');const D=await un(a);D.gl=await un(b);const TBD=c?await un(c):null;
     document.getElementById('loading').remove(); try{startDash(D)}catch(e){console.error(e)} try{startTB(TBD)}catch(e){document.getElementById('tKpi').innerHTML='<div class="warn">Lỗi TB: '+e.message+'</div>'}
   }catch(e){document.getElementById('loading').textContent='Lỗi đọc dữ liệu: '+e.message}
-}).catch(function(e){document.getElementById('loading').textContent='Lỗi tải dữ liệu: '+e.message+' — vui lòng tải lại trang.'});
+}).catch(function(e){document.getElementById('loading').textContent='Lỗi tải dữ liệu: '+e.message+' — vui lòng tải lại trang.'});}
+{let sv=null;try{sv=localStorage.getItem('kq_pw')}catch(e){}sv?kqGo(sv):kqAsk('')}
 </script>
 </body>
 </html>
