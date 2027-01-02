@@ -294,7 +294,7 @@ function hbars(el,rows,max){max=max||Math.max(1,...rows.map(r=>r.segs.reduce((a,
 function stack100(el,parts){const tot=parts.reduce((a,p)=>a+p.v,0);
   el.innerHTML='<div style="display:flex;gap:2px;height:28px;border-radius:6px;overflow:hidden">'+parts.filter(p=>p.v>0).map(p=>'<div data-tip="'+attr(tipHtml(p.n,[['Giá trị',fmt(p.v)+' tỷ'],['Tỷ trọng',pct(p.v,tot)]]))+'" style="flex:'+p.v+' 0 0;background:'+p.c+'"></div>').join('')+'</div>'+
   '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;margin-top:10px">'+parts.map(p=>'<div style="font-size:12.5px"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+p.c+';margin-right:6px"></i>'+esc(p.n)+'<div style="font-size:16px;font-weight:600;font-variant-numeric:tabular-nums">'+fmt(p.v)+' <small class="muted" style="font-weight:400">tỷ • '+pct(p.v,tot)+'</small></div></div>').join('')+'</div>'}
-function monthChart(el,ser){const W=Math.max(420,el.clientWidth||520),H=220,pl=44,pr=8,pt=10,pb=26;
+function monthChart(el,ser){const n0=ser.length,W=Math.max(420,el.clientWidth||520,n0*24),H=230,pl=44,pr=8,pt=10,pb=34;
   const n=ser.length,max=Math.max(1,...ser.map(s=>Math.max(s.a,s.b)));const step=niceStep(max/1000);const top=Math.ceil(max/1000/step)*step*1000;
   const gw=(W-pl-pr)/n,bw=Math.min(22,(gw-10)/2);let g='';
   for(let v=0;v<=top+1;v+=step*1000){const y=pt+(H-pt-pb)*(1-v/top);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--grid)"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end">'+(v/1000).toLocaleString('vi-VN')+'</text>'}
@@ -302,8 +302,10 @@ function monthChart(el,ser){const W=Math.max(420,el.clientWidth||520),H=220,pl=4
     const t=attr(tipHtml(mLabel(s.m),[['Hạng mục CNTT',fmt(s.a)+' tỷ'],['Liên quan Fortinet',fmt(s.b)+' tỷ'],['Hãng Fortinet',fmt(s.f)+' tỷ'],['Số gói CNTT',s.n.toLocaleString('vi-VN')]]));
     g+='<rect x="'+(x-gw/2)+'" y="'+pt+'" width="'+gw+'" height="'+(H-pt-pb)+'" fill="transparent" data-tip="'+t+'"/>';
     g+=bar(x-bw-1,y0,bw,h1,'var(--s1)',t)+bar(x+1,y0,bw,h2,'var(--s2)',t);
-    if(n<=14||i%2===0)g+='<text x="'+x+'" y="'+(H-8)+'" text-anchor="middle">'+(n>12?s.m.slice(5)+'/'+s.m.slice(2,4):'T'+(+s.m.slice(5)))+'</text>'});
-  el.innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Diễn biến theo tháng">'+g+'</svg>'}
+    const mm=+s.m.slice(5),k=Math.max(1,Math.ceil(34/gw));
+    if(n<=12)g+='<text x="'+x+'" y="'+(H-14)+'" text-anchor="middle">T'+mm+'</text>';
+    else{if(i%k===0||mm===1)g+='<text x="'+x+'" y="'+(H-18)+'" text-anchor="middle">T'+mm+'</text>';if(mm===1||i===0)g+='<text x="'+x+'" y="'+(H-3)+'" text-anchor="middle" style="font-weight:600">'+s.m.slice(0,4)+'</text>'+(i>0?'<line x1="'+(x-gw/2)+'" x2="'+(x-gw/2)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--line)" stroke-dasharray="3 3"/>':'')}});
+  el.style.overflowX='auto';el.innerHTML='<svg width="'+(W>(el.clientWidth||W)?W:'100%')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Diễn biến theo tháng" style="display:block">'+g+'</svg>';if(W>el.clientWidth)el.scrollLeft=W}
 function bar(x,y0,w,h,c,t){if(h<=0)return '';const r=Math.min(4,h,w/2);return '<path data-tip="'+t+'" fill="'+c+'" d="M'+x+','+y0+'V'+(y0-h+r)+'Q'+x+','+(y0-h)+' '+(x+r)+','+(y0-h)+'H'+(x+w-r)+'Q'+(x+w)+','+(y0-h)+' '+(x+w)+','+(y0-h+r)+'V'+y0+'Z"/>'}
 function niceStep(m){const raw=m/4,p=Math.pow(10,Math.floor(Math.log10(raw||1))),n=raw/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
 function table(el,cols,rows,sortKey,onSort){
